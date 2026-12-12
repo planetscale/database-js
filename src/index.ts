@@ -237,8 +237,8 @@ export class Connection {
     const conn = new Connection(this.config) // Create a new connection specifically for the transaction
     const tx = new Tx(conn)
 
+    await tx.execute('BEGIN')
     try {
-      await tx.execute('BEGIN')
       const res = await fn(tx)
       await tx.execute('COMMIT')
 

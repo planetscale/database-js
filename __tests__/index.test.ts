@@ -111,6 +111,26 @@ describe('transaction', () => {
     assert.deepStrictEqual(numRequests, 3)
   })
 
+  test('it propagates a failed BEGIN without attempting a rollback', async () => {
+    const queries: string[] = []
+    const failure = new Error('connection unavailable')
+    const connection = connect({
+      ...config,
+      fetch: async (_, init) => {
+        const { query } = JSON.parse(init!.body)
+        queries.push(query)
+        if (query === 'BEGIN') throw failure
+        throw new Error('unexpected follow-up request')
+      }
+    })
+
+    await assert.rejects(
+      connection.transaction(async () => assert.fail('transaction callback should not run')),
+      (err) => err === failure
+    )
+    assert.deepStrictEqual(queries, ['BEGIN'])
+  })
+
   test('it rolls back when an error occurs', async () => {
     const mockResponse = {
       session: mockSession,
