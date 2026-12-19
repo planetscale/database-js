@@ -91,7 +91,18 @@ interface QueryResultRow {
 
 export interface Field {
   name: string
-  type: string
+  /**
+   * Vitess/MySQL column type. Known values are listed at
+   * https://github.com/vitessio/vitess/blob/v19.0.3/go/sqltypes/type.go
+   * The union stays open-ended (`string`) because Vitess may emit new types;
+   * contributors get autocomplete for the common ones. See issue #141.
+   */
+  type:/n    | 'INT8' | 'INT16' | 'INT24' | 'INT32' | 'INT64'
+    | 'UINT8' | 'UINT16' | 'UINT24' | 'UINT32' | 'UINT64'
+    | 'FLOAT32' | 'FLOAT64' | 'DECIMAL'
+    | 'DATE' | 'DATETIME' | 'TIMESTAMP' | 'TIME' | 'YEAR'
+    | 'JSON' | 'NULL'
+    | string
   table?: string
 
   // Only populated for included fields
