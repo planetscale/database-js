@@ -207,8 +207,13 @@ function protocol(protocol: string): string {
 
 function buildURL(url: URL): string {
   const scheme = `${protocol(url.protocol)}//`
+  // PlanetScale only serves HTTPS. A `mysql://` URL copied from a traditional
+  // MySQL setup often includes the default port explicitly, and `new URL`
+  // keeps `:3306` in `url.host`, producing an unreachable HTTPS URL. Strip it.
+  // See issue #144.
+  const host = url.port === '3306' ? url.hostname : url.host
 
-  return new URL(url.pathname, `${scheme}${url.host}`).toString()
+  return new URL(url.pathname, `${scheme}${host}`).toString()
 }
 
 export class Connection {
