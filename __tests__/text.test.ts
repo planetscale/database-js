@@ -36,6 +36,11 @@ describe('text', () => {
   })
 
   describe('uint8Array', () => {
+    test('preserves every byte of a binary string', () => {
+      const bytes = Uint8Array.from({ length: 256 }, (_, i) => i)
+      assert.deepStrictEqual(uint8Array(String.fromCharCode(...bytes)), bytes)
+    })
+
     test('converts to an array of 8-bit unsigned integers', () => {
       assert.deepStrictEqual(uint8Array(''), new Uint8Array([]))
       assert.deepStrictEqual(uint8Array('Å'), new Uint8Array([197]))
