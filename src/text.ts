@@ -10,7 +10,11 @@ export function hex(text: string): string {
 }
 
 export function uint8Array(text: string): Uint8Array {
-  return Uint8Array.from(bytes(text))
+  const result = new Uint8Array(text.length)
+  for (let i = 0; i < text.length; i++) {
+    result[i] = text.charCodeAt(i)
+  }
+  return result
 }
 
 function bytes(text: string): number[] {
